@@ -12,43 +12,55 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth();
-const db = getFirestore();
+const auth = getAuth(app);
+const db = getFirestore(app);
 
 onAuthStateChanged(auth, (user)=>{
-    const loggedInUserId=localStorage.getItem('loggedInUserId');
+
+    const loggedInUserId = localStorage.getItem('loggedInUserId');
+
     if(loggedInUserId){
-        const docRef =(db, "users", loggedInUserId);
+
+        const docRef = doc(db, "users", loggedInUserId);
+
         getDoc(docRef)
         .then((docSnap)=>{
+
             if(docSnap.exists()){
-                const userData=docSnap.data();
-                document.getElementById('loggedUserFName').innerText=userData.firstName;
-                document.getElementById('loggedUserLName').innerText=userData.lastName;
-                document.getElementById('loggedUserEmail').innertext=userData.email
+
+                const userData = docSnap.data();
+
+                document.getElementById('loggedUserFName').innerText = userData.firstName;
+                document.getElementById('loggedUserLName').innerText = userData.lastName;
+                document.getElementById('loggedUserEmail').innerText = userData.email;
+
             }
             else{
                 console.log("no document found matching id")
-
             }
+
         })
         .catch((error)=>{
-            console.log("Error getting document");
+            console.log("Error getting document", error);
         })
+
     }
     else{
         console.log("User Id not Found in Local Storage")
     }
+
 })
 
 const logoutBtn = document.getElementById("logout");
 
 logoutBtn.addEventListener("click", () => {
+
     signOut(auth)
     .then(() => {
         window.location.href = "index.html";
     })
     .catch((error) => {
-        console.log("Error signigning out:", error);
+        console.log("Error signing out:", error);
     });
+
 });
